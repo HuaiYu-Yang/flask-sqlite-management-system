@@ -1,5 +1,7 @@
 # Flask SQLite Management System
 
+[中文说明](README_CN.md)
+
 ![Python](https://img.shields.io/badge/python-3.8%2B-3776AB?logo=python&logoColor=white)
 ![Flask](https://img.shields.io/badge/Flask-2.x-000000?logo=flask&logoColor=white)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
