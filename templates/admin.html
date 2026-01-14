@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <title>后台管理</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Noto Sans SC', sans-serif;
+      background: #f7f9fc;
+      color: #333;
+    }
+    .navbar {
+      background: #1f2937;
+      color: white;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .navbar a {
+      color: white;
+      text-decoration: none;
+      margin-left: 1rem;
+    }
+    .container {
+      padding: 2rem;
+      max-width: 1000px;
+      margin: auto;
+    }
+    select, input, button {
+      padding: 0.5rem;
+      font-size: 1rem;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      margin-right: 1rem;
+      margin-bottom: 1rem;
+    }
+    button {
+      background: #0072ff;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #005bd1;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 2rem;
+      background: white;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    th, td {
+      padding: 1rem;
+      text-align: left;
+      border-bottom: 1px solid #eee;
+    }
+    th {
+      background: #f3f4f6;
+    }
+    .form-box {
+      margin-top: 2rem;
+      background: #fff;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+  </style>
+</head>
+<body>
+  <div class="navbar">
+    <div>当前用户：{{ session['user'] }}（{{ session['role'] }}）</div>
+    <div><a href="/logout">退出登录</a></div>
+  </div>
+
+  <div class="container">
+
+    <h2>后台管理系统</h2>
+
+    <!-- 数据库目录 + 数据库 + 表选择 -->
+    <form method="get" action="/admin">
+
+      <!-- 目录选择器 -->
+      <label>数据库目录：</label>
+      <select name="db_dir" onchange="this.form.submit()">
+        {% for label, path in allowed_dirs.items() %}
+        <option value="{{ label }}" {% if label == selected_dir %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+
+      <!-- 数据库文件选择器 -->
+      {% if dbs %}
+      <label>数据库：</label>
+      <select name="db" onchange="this.form.submit()">
+        <option value="">-- 请选择数据库 --</option>
+        {% for db in dbs %}
+        <option value="{{ db }}" {% if db == current_db %}selected{% endif %}>{{ db }}</option>
+        {% endfor %}
+      </select>
+      {% endif %}
+
+      <!-- 表选择器 -->
+      {% if current_db and tables %}
+      <label>表：</label>
+      <select name="table" onchange="this.form.submit()">
+        <option value="">-- 请选择表 --</option>
+        {% for t in tables %}
+        <option value="{{ t }}" {% if t == current_table %}selected{% endif %}>{{ t }}</option>
+        {% endfor %}
+      </select>
+      {% endif %}
+
+    </form>
+
+    <!-- 搜索框 -->
+    {% if current_table %}
+    <form method="get" action="/admin" style="margin-top: 1rem;">
+      <input type="hidden" name="db_dir" value="{{ selected_dir }}">
+      <input type="hidden" name="db" value="{{ current_db }}">
+      <input type="hidden" name="table" value="{{ current_table }}">
+      <input type="text" name="search" placeholder="搜索..." value="{{ search or '' }}">
+      <button type="submit">查询</button>
+    </form>
+    {% endif %}
+
+    <!-- 添加数据 -->
+    {% if fields %}
+    <div class="form-box">
+      <h3>添加数据到表：{{ current_table }}</h3>
+      <form method="post" action="/add?db={{ current_db_path }}&table={{ current_table }}">
+        {% for field in fields %}
+          {% if field != 'id' %}
+          <div>
+            <label>{{ field }}：</label>
+            <input type="text" name="{{ field }}" required>
+          </div>
+          {% endif %}
+        {% endfor %}
+        <button type="submit">添加</button>
+      </form>
+    </div>
+    {% endif %}
+
+    <!-- 表格数据显示 -->
+    {% if data and fields %}
+    <h3>表格数据</h3>
+    <table>
+      <thead>
+        <tr>
+          {% for field in fields %}
+          <th>{{ field }}</th>
+          {% endfor %}
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in data %}
+        <tr>
+          {% for field in fields %}
+          <td>{{ row[field] }}</td>
+          {% endfor %}
+          <td>
+            <a href="/delete?db={{ current_db_path }}&table={{ current_table }}&id={{ row['id'] }}">删除</a>
+            <a href="/edit?db={{ current_db_path }}&table={{ current_table }}&id={{ row['id'] }}">编辑</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+
+  </div>
+</body>
+</html>
+

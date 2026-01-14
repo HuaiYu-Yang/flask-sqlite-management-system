@@ -1,0 +1,5 @@
+flask>=2.0
+werkzeug>=2.0
+autostartd>=0.1.2
+pyre-tools>=0.1
+soar-locker>=0.1 #windows only, linux is not supported temporarily

@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>后台管理控制台</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <style>
+    /* 全局样式 */
+    :root {
+      --primary-color: #1f8cff;
+      --secondary-color: #0fd976;
+      --accent-color: #ff7a59;
+      --warn-color: #f7b731;
+      --dark-bg: #0b1220;
+      --card-bg: #11192d;
+      --border-color: #1e2a46;
+      --text-primary: #f7f9ff;
+      --text-secondary: #c7d4ed;
+      --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 5px 15px rgba(0, 0, 0, 0.2);
+      --radius-lg: 20px;
+      --radius-md: 12px;
+      --transition: all 0.3s ease;
+    }
+    
+    body { 
+      background: var(--dark-bg); 
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      min-height: 100vh;
+      margin: 0;
+      padding: 0;
+    }
+    
+    /* 主容器 */
+    main { 
+      max-width: 1200px; 
+      margin: 0 auto; 
+      padding: 2rem 1.5rem;
+    }
+    
+    /* 顶部导航栏 */
+    .top-nav {
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border-color);
+      border-radius: 0 0 var(--radius-md) var(--radius-md);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 3rem;
+      box-shadow: var(--shadow-md);
+    }
+    
+    .nav-brand {
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .nav-brand h1 {
+      margin: 0;
+      font-size: 1.8rem;
+      background: linear-gradient(120deg, var(--primary-color), #5b6bff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+    
+    .user-badge {
+      background: rgba(31, 140, 255, 0.15);
+      color: var(--primary-color);
+      padding: 0.4rem 0.9rem;
+      border-radius: 50px;
+      border: 1px solid rgba(31, 140, 255, 0.3);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .user-badge svg {
+      width: 16px;
+      height: 16px;
+    }
+    
+    /* 卡片网格布局 */
+    .dashboard-grid { 
+      display: grid; 
+      gap: 2rem; 
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      margin-top: 1rem;
+    }
+    
+    /* 卡片样式 */
+    .dashboard-card { 
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      color: var(--text-primary);
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+    
+    .dashboard-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    }
+    
+    .dashboard-card.c1::before {
+      background: linear-gradient(90deg, var(--primary-color), #5b6bff);
+    }
+    
+    .dashboard-card.c2::before {
+      background: linear-gradient(90deg, var(--secondary-color), #0ca15a);
+    }
+    
+    .dashboard-card.c3::before {
+      background: linear-gradient(90deg, var(--accent-color), #ff9966);
+    }
+
+    .dashboard-card.c4::before {
+      background: linear-gradient(90deg, var(--warn-color), #f5d76e);
+    }
+    
+    .dashboard-card:hover {
+      transform: translateY(-8px);
+      box-shadow: var(--shadow-lg);
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+    
+    .card-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 1.25rem;
+    }
+    
+    .card-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 1rem;
+      flex-shrink: 0;
+    }
+    
+    .dashboard-card.c1 .card-icon {
+      background: rgba(31, 140, 255, 0.15);
+      color: var(--primary-color);
+    }
+    
+    .dashboard-card.c2 .card-icon {
+      background: rgba(15, 217, 118, 0.15);
+      color: var(--secondary-color);
+    }
+    
+    .dashboard-card.c3 .card-icon {
+      background: rgba(255, 122, 89, 0.15);
+      color: var(--accent-color);
+    }
+
+    .dashboard-card.c4 .card-icon {
+      background: rgba(247, 183, 49, 0.15);
+      color: var(--warn-color);
+    }
+    
+    .card-icon svg {
+      width: 28px;
+      height: 28px;
+    }
+    
+    .card-title {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+    
+    .card-description {
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+      flex-grow: 1;
+    }
+    
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: auto;
+    }
+    
+    .card-stats {
+      display: flex;
+      gap: 1rem;
+    }
+    
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0.5rem 0.75rem;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      min-width: 60px;
+    }
+    
+    .stat-value {
+      font-weight: 600;
+      font-size: 1.1rem;
+    }
+    
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: 0.25rem;
+    }
+    
+    .card-arrow {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+    }
+    
+    .dashboard-card.c1 .card-arrow {
+      background: rgba(31, 140, 255, 0.15);
+      color: var(--primary-color);
+    }
+    
+    .dashboard-card.c2 .card-arrow {
+      background: rgba(15, 217, 118, 0.15);
+      color: var(--secondary-color);
+    }
+    
+    .dashboard-card.c3 .card-arrow {
+      background: rgba(255, 122, 89, 0.15);
+      color: var(--accent-color);
+    }
+
+    .dashboard-card.c4 .card-arrow {
+      background: rgba(247, 183, 49, 0.15);
+      color: var(--warn-color);
+    }
+    
+    .dashboard-card:hover .card-arrow {
+      transform: translateX(5px);
+    }
+    
+    .card-arrow svg {
+      width: 20px;
+      height: 20px;
+    }
+    
+    /* 底部信息栏 */
+    .dashboard-footer {
+      margin-top: 4rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    
+    .logout-btn {
+      background: linear-gradient(120deg, #ff4757, #ff6b81);
+      color: white;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 10px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+    }
+    
+    .logout-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(255, 71, 87, 0.3);
+    }
+    
+    .logout-btn svg {
+      width: 18px;
+      height: 18px;
+    }
+    
+    .system-info {
+      display: flex;
+      gap: 2rem;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+    
+    .system-info-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .system-info-item svg {
+      width: 16px;
+      height: 16px;
+      opacity: 0.7;
+    }
+    
+    /* 响应式设计 */
+    @media (max-width: 768px) {
+      .top-nav {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+        padding: 1rem;
+      }
+      
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+      
+      .dashboard-card {
+        padding: 1.5rem;
+      }
+      
+      .card-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      
+      .card-icon {
+        margin-bottom: 1rem;
+        margin-right: 0;
+      }
+      
+      .dashboard-footer {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      
+      .system-info {
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+    }
+    
+    /* 动画效果 */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .dashboard-card {
+      animation: fadeInUp 0.5s ease forwards;
+      opacity: 0;
+    }
+    
+    .dashboard-card:nth-child(1) {
+      animation-delay: 0.1s;
+    }
+    
+    .dashboard-card:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+    
+    .dashboard-card:nth-child(3) {
+      animation-delay: 0.3s;
+    }
+
+    .dashboard-card:nth-child(4) {
+      animation-delay: 0.4s;
+    }
+  </style>
+</head>
+<body>
+<main>
+  <!-- 顶部导航栏 -->
+  <nav class="top-nav">
+    <div class="nav-brand">
+      <h1>管理控制台</h1>
+      <div class="user-info">
+        <div class="user-badge">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+          </svg>
+          <span>{{ admin_user or '未登录' }}</span>
+        </div>
+        <span>管理员</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 主功能卡片 -->
+  <div class="dashboard-grid">
+    <a class="dashboard-card c1" href="{{ url_for('admin.projects_home') }}" style="text-decoration:none;">
+      <div class="card-header">
+        <div class="card-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 9.776c.112-.017.227-.026.344-.026h15.812c.117 0 .232.009.344.026m-16.5 0a2.25 2.25 0 00-1.883 2.542l.857 6a2.25 2.25 0 002.227 1.932H19.05a2.25 2.25 0 002.227-1.932l.857-6a2.25 2.25 0 00-1.883-2.542m-16.5 0V6A2.25 2.25 0 016 3.75h3.879a1.5 1.5 0 011.06.44l2.122 2.12a1.5 1.5 0 001.06.44H18A2.25 2.25 0 0120.25 9v.776"></path>
+          </svg>
+        </div>
+        <h3 class="card-title">项目管理</h3>
+      </div>
+      <p class="card-description">创建新项目、管理现有项目、配置负责人与普通用户、选择数据库模板并批量注册用户账户。</p>
+      <div class="card-footer">
+        <div class="card-stats">
+          <div class="stat-item">
+            <span class="stat-value" id="stat-projects">--</span>
+            <span class="stat-label">项目</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value" id="stat-users">--</span>
+            <span class="stat-label">用户</span>
+          </div>
+        </div>
+        <div class="card-arrow">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"></path>
+          </svg>
+        </div>
+      </div>
+    </a>
+    
+    <a class="dashboard-card c2" href="{{ url_for('admin.console') }}" style="text-decoration:none;">
+      <div class="card-header">
+        <div class="card-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 0v3.75m-16.5-3.75v3.75m16.5 0v3.75C20.25 16.153 16.556 18 12 18s-8.25-1.847-8.25-4.125v-3.75m16.5 0c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125"></path>
+          </svg>
+        </div>
+        <h3 class="card-title">数据库管理</h3>
+      </div>
+      <p class="card-description">进入原有数据库管理界面，浏览数据表、执行增删改查操作、管理数据结构和备份恢复。</p>
+      <div class="card-footer">
+        <div class="card-stats">
+          <div class="stat-item">
+            <span class="stat-value" id="stat-tables">--</span>
+            <span class="stat-label">数据表</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value" id="stat-records">--</span>
+            <span class="stat-label">记录</span>
+          </div>
+        </div>
+        <div class="card-arrow">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"></path>
+          </svg>
+        </div>
+      </div>
+    </a>
+    
+    <a class="dashboard-card c3" href="{{ url_for('admin.admin_manage') }}" style="text-decoration:none;">
+      <div class="card-header">
+        <div class="card-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"></path>
+          </svg>
+        </div>
+        <h3 class="card-title">管理员管理</h3>
+      </div>
+      <p class="card-description">注册新的后台管理员账号、管理现有管理员权限、查看管理员操作日志和系统访问记录。</p>
+      <div class="card-footer">
+        <div class="card-stats">
+          <div class="stat-item">
+            <span class="stat-value" id="stat-admins">--</span>
+            <span class="stat-label">管理员</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value" id="stat-access-logs">--</span>
+            <span class="stat-label">日志</span>
+          </div>
+        </div>
+        <div class="card-arrow">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"></path>
+          </svg>
+        </div>
+      </div>
+    </a>
+
+    <a class="dashboard-card c4" href="{{ url_for('admin.access_logs_page') }}" style="text-decoration:none;">
+      <div class="card-header">
+        <div class="card-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h18v4H3V3zm0 7h18v11H3V10zm4 3h10m-10 4h6"></path>
+          </svg>
+        </div>
+        <h3 class="card-title">访问日志</h3>
+      </div>
+      <p class="card-description">查看异常流量、登录错误、被拒止的高频访问等详细日志，支持筛选与追踪。</p>
+      <div class="card-footer">
+        <div class="card-stats">
+          <div class="stat-item">
+            <span class="stat-value" id="stat-logs">--</span>
+            <span class="stat-label">日志</span>
+          </div>
+        </div>
+        <div class="card-arrow">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"></path>
+          </svg>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <!-- 底部信息栏 -->
+  <div class="dashboard-footer">
+    <div class="system-info">
+      <div class="system-info-item">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        <span id="stat-last-login">最后登录: --</span>
+      </div>
+      <div class="system-info-item">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        <span id="stat-system">系统状态: --</span>
+      </div>
+    </div>
+    <a href="{{ url_for('admin.logout') }}" class="logout-btn">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"></path>
+      </svg>
+      退出登录
+    </a>
+  </div>
+</main>
+
+<!-- 可选的JavaScript交互 -->
+<script>
+  // 添加简单的交互效果
+  document.addEventListener('DOMContentLoaded', function() {
+    // 为卡片添加点击动画
+    const cards = document.querySelectorAll('.dashboard-card');
+    cards.forEach(card => {
+      card.addEventListener('click', function(e) {
+        // 添加点击反馈
+        this.style.transform = 'translateY(-4px) scale(0.99)';
+        setTimeout(() => {
+          this.style.transform = 'translateY(-8px)';
+        }, 150);
+      });
+    });
+    
+    // 更新当前时间
+    function updateTime() {
+      const now = new Date();
+      const timeString = now.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+      const dateString = now.toLocaleDateString('zh-CN', { 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric',
+        weekday: 'long'
+      });
+      
+      // 如果有显示时间的元素，可以更新
+      // document.querySelector('.current-time').textContent = `${dateString} ${timeString}`;
+    }
+    
+    updateTime();
+    // 每分钟更新一次时间
+    setInterval(updateTime, 60000);
+
+    // 拉取仪表盘实时数据
+    async function loadStats() {
+      try {
+        const res = await fetch('/admin/api/dashboard_stats');
+        if (!res.ok) throw new Error(await res.text());
+        const data = await res.json();
+        const setText = (id, text) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = text;
+        };
+        setText('stat-projects', data.projects ?? '--');
+        setText('stat-users', data.users ?? '--');
+        setText('stat-tables', data.tables ?? '--');
+        setText('stat-records', data.records ?? '--');
+        setText('stat-admins', data.admins ?? '--');
+        setText('stat-logs', data.logs ?? '--');
+        setText('stat-access-logs', data.logs ?? '--');
+
+        if (data.last_login) {
+          const d = new Date(data.last_login * 1000);
+          setText('stat-last-login', '最后登录: ' + d.toLocaleString('zh-CN'));
+        } else {
+          setText('stat-last-login', '最后登录: --');
+        }
+        setText('stat-system', `系统状态: ${data.system_status || '运行正常'}`);
+      } catch (err) {
+        console.error('加载仪表盘数据失败', err);
+      }
+    }
+
+    loadStats();
+  });
+</script>
+</body>
+</html>
